@@ -4,7 +4,8 @@
     "items": "Items matcher",
     "price": "Price matcher",
     "switchLanguage": "Switch language",
-    "switchTheme": "Switch theme"
+    "switchTheme": "Switch theme",
+    "stock": "1C stock"
   },
   "fileUpload": {
     "selectFile": "Select file",
@@ -146,5 +147,51 @@
       "calculations": "Total calculations",
       "failedCalculation": "Without solution"
     }
+  },
+  "stockMatcher": {
+    "title": "1C stock",
+    "files": {
+      "file1CLabel": "1C list",
+      "fileMyLabel": "Products"
+    },
+    "dropdown": {
+      "title": "Select 1C item",
+      "searchPlaceholder": "Search by name",
+      "suggestions": "Similar",
+      "all": "All 1C items",
+      "removeMatch": "Remove match",
+      "duplicate": "repeats in 1C"
+    },
+    "controls": {
+      "downloadBtn": "Download stock list (.xlsx)"
+    },
+    "stats": {
+      "total": "Total items (mine)",
+      "exact": "Exact matches",
+      "fuzzy": "Fuzzy matches",
+      "manual": "Manual matches",
+      "none": "Not in 1C",
+      "duplicate": "Repeats in 1C"
+    },
+    "filters": {
+      "all": "All",
+      "exact": "Exact",
+      "fuzzy": "Fuzzy",
+      "manual": "Manual",
+      "none": "Not in 1C",
+      "shortage": "Shortage",
+      "duplicate": "Repeats"
+    },
+    "tableHeaders": {
+      "number": "#",
+      "name": "Name (mine)",
+      "quantity": "Qty (mine)",
+      "name1C": "1C item",
+      "quantity1C": "Qty 1C",
+      "shortage": "Shortage",
+      "price1C": "Cost 1C",
+      "status": "Status"
+    },
+    "pickMatch": "Select item"
   }
 }

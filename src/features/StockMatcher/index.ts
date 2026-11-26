@@ -1,0 +1,1 @@
+export { StockMatcher } from './StockMatcher';

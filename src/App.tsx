@@ -1,5 +1,5 @@
 import { Sidebar } from '@components';
-import { ItemsMatcher, PriceMatcher } from '@features';
+import { ItemsMatcher, PriceMatcher, StockMatcher } from '@features';
 import { getStyles, globalStyles } from './App.styles';
 import { PAGES, STORAGE_KEYS } from '@constants';
 import { useLocalStorage, useTheme } from '@hooks';
@@ -21,6 +21,7 @@ export const App = () => {
       <main css={styles.main}>
         {currentPage === PAGES.ITEMS && <ItemsMatcher />}
         {currentPage === PAGES.PRICE && <PriceMatcher />}
+        {currentPage === PAGES.STOCK && <StockMatcher />}
       </main>
     </div>
   );
