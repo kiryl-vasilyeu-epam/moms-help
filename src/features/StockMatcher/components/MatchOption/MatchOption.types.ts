@@ -1,7 +1,7 @@
-import type { Item1C } from '../../StockMatcher.types';
+import type { FusionItem } from '../../StockMatcher.types';
 
 export interface MatchOptionProps {
-  item: Item1C;
+  item: FusionItem;
   even: boolean;
   selected: boolean;
   onClick: (event: React.MouseEvent<HTMLDivElement>) => void;

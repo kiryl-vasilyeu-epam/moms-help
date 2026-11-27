@@ -2,65 +2,54 @@ import type { SaveDataItem, SettingsSectionData } from '@components';
 import type { FileUploadState } from '@hooks';
 import type { DEFAULT_SETTINGS } from './StockMatcher.constants';
 
+export type MatchType = 'exact' | 'fuzzy' | 'manual' | 'none';
+export type FilterType = 'all' | MatchType | 'variants' | 'check';
+
+export type CellValue = string | number;
+
 export type NumericSettingId = keyof typeof DEFAULT_SETTINGS;
 export type StockSettings = typeof DEFAULT_SETTINGS & {
   extraColumnsNames: string;
 };
 
-export interface MyFileMeta {
-  header: CellValue[];
-  totalsColumns: number[];
-}
-
-export type MatchType = 'exact' | 'fuzzy' | 'manual' | 'none';
-export type FilterType = 'all' | MatchType | 'shortage' | 'duplicate';
-
-export type CellValue = string | number;
-
 export interface Item1C {
   id: number;
   name: string;
-  amount: number;
-  price: number;
-  // How many rows in 1C share the same (normalized) name
-  duplicateCount: number;
-}
-
-export interface MyItem {
-  id: number;
-  name: string;
-  amount: number;
   cells: CellValue[];
 }
 
-export interface MyFileData {
+export interface File1CData {
   header: CellValue[];
-  items: MyItem[];
-  // Column indexes that had numeric values in the original totals row
-  totalsColumns: number[];
+  items: Item1C[];
 }
 
-export interface StockMatchedItem extends MyItem {
-  matchType: MatchType;
-  match: Item1C | null;
+export interface FusionItem {
+  id: number;
+  name: string;
+  cost: number;
+  barcode: CellValue;
 }
+
+export interface StockMatchedItem extends Item1C {
+  matchType: MatchType;
+  match: FusionItem | null;
+  // All Fusion items that fit equally well; the first one is used as a match
+  candidateIds: number[];
+}
+
+// Normalized 1C name -> barcode of the chosen Fusion item
+export type MatchMemory = Record<string, string>;
 
 export interface Parse1CSettings {
   firstRow: number;
   nameColumn: number;
-  amountColumn: number;
-  priceColumn: number;
 }
 
-export interface ParseMySettings {
+export interface ParseFusionSettings {
   firstRow: number;
   nameColumn: number;
-  amountColumn: number;
-}
-
-export interface ExportStockSettings {
-  amountColumn: number;
-  extraColumnsNames: string[];
+  costColumn: number;
+  barcodeColumn: number;
 }
 
 export interface StockStats {
@@ -69,7 +58,8 @@ export interface StockStats {
   fuzzy: number;
   manual: number;
   none: number;
-  duplicate: number;
+  variants: number;
+  check: number;
 }
 
 export interface SelectMatchData {
@@ -78,21 +68,22 @@ export interface SelectMatchData {
 }
 
 export interface StockMatcherData {
-  fileUpload1C: FileUploadState<Item1C[]>;
-  fileUploadMy: FileUploadState<MyFileData>;
+  fileUpload1C: FileUploadState<File1CData>;
+  fileUploadFusion: FileUploadState<FusionItem[]>;
   isProcessDisabled: boolean;
   filteredItems: StockMatchedItem[];
   filterApplied: boolean;
-  items1C: Item1C[];
+  fusionItems: FusionItem[];
   currentFilter: FilterType;
   setCurrentFilter: (filter: FilterType) => void;
   showResults: boolean;
   handleProcess: () => void;
   handleClear: () => void;
   handleOpenDropdown: (data: SelectMatchData) => void;
-  handleSelectMatch: (item1CId: number) => void;
+  handleSelectMatch: (fusionId: number) => void;
   handleRemoveMatch: () => void;
   handleCloseDropdown: () => void;
+  handleConfirmMatch: (itemId: number) => void;
   dropdownAnchor: HTMLElement | null;
   selectedItem: StockMatchedItem | null;
   stats: StockStats;

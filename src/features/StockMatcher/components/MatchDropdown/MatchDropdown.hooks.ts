@@ -1,40 +1,68 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FUZZY_MATCH_CONFIG } from '../../StockMatcher.constants';
+import {
+  DROPDOWN_SEARCH_LIMIT,
+  FUZZY_MATCH_CONFIG,
+} from '../../StockMatcher.constants';
 import {
   createSimilarityIndex,
+  isAmbiguous,
   normalizeName,
 } from '../../StockMatcher.helpers';
+import type { FusionItem } from '../../StockMatcher.types';
 import type { MatchDropdownProps } from './MatchDropdown.types';
 
 export const useMatchDropdown = ({
-  items1C,
+  fusionItems,
   selectedItem,
   dropdownAnchor,
   handleSelectMatch,
 }: MatchDropdownProps) => {
   const [search, setSearch] = useState('');
-  const getScores = useMemo(() => createSimilarityIndex(items1C), [items1C]);
+  const getScores = useMemo(
+    () => createSimilarityIndex(fusionItems),
+    [fusionItems],
+  );
+  const searchIndex = useMemo(
+    () =>
+      fusionItems.map(
+        (item) => `${normalizeName(item.name)} ${String(item.barcode)}`,
+      ),
+    [fusionItems],
+  );
 
   useEffect(() => {
     setSearch('');
   }, [dropdownAnchor]);
 
-  const suggestions = useMemo(() => {
+  const hasVariants = !!selectedItem && isAmbiguous(selectedItem);
+
+  const suggestions = useMemo((): FusionItem[] => {
     if (!selectedItem) return [];
+    if (hasVariants) {
+      return selectedItem.candidateIds
+        .map((id) => fusionItems[id])
+        .filter(Boolean);
+    }
     const { suggestionThreshold, suggestionsLimit } = FUZZY_MATCH_CONFIG;
     return getScores(selectedItem.name)
       .filter(({ score }) => score >= suggestionThreshold)
       .sort((a, b) => b.score - a.score)
       .slice(0, suggestionsLimit)
       .map(({ item }) => item);
-  }, [getScores, selectedItem]);
+  }, [fusionItems, getScores, hasVariants, selectedItem]);
 
-  const filteredItems = useMemo(() => {
+  const searchResults = useMemo(() => {
     const query = normalizeName(search);
-    return query
-      ? items1C.filter((item) => normalizeName(item.name).includes(query))
-      : items1C;
-  }, [items1C, search]);
+    if (!query) return { items: [], total: 0 };
+    const items: FusionItem[] = [];
+    let total = 0;
+    searchIndex.forEach((text, index) => {
+      if (!text.includes(query)) return;
+      total += 1;
+      if (items.length < DROPDOWN_SEARCH_LIMIT) items.push(fusionItems[index]);
+    });
+    return { items, total };
+  }, [fusionItems, search, searchIndex]);
 
   const handleSearchChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -51,8 +79,9 @@ export const useMatchDropdown = ({
   return {
     search,
     suggestions,
-    filteredItems,
-    showSuggestions: !search && suggestions.length > 0,
+    hasVariants,
+    searchResults,
+    isSearching: !!normalizeName(search),
     hasMatch: !!selectedItem?.match,
     selectedMatchId: selectedItem?.match?.id ?? null,
     handleSearchChange,

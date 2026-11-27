@@ -1,6 +1,13 @@
-import { useCallback, useMemo, useState, useTransition } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+} from 'react';
 import { useLocalStorage, useXLSFileUpload } from '@hooks';
 import { STORAGE_KEYS } from '@constants';
+import { idbGet, idbSet } from '@/helpers';
 import {
   type SaveDataInput,
   type SaveDataItem,
@@ -8,10 +15,11 @@ import {
   useScreen,
 } from '@components';
 import type {
+  CellValue,
+  File1CData,
   FilterType,
-  Item1C,
-  MyFileData,
-  MyFileMeta,
+  FusionItem,
+  MatchMemory,
   NumericSettingId,
   SelectMatchData,
   StockMatchedItem,
@@ -23,6 +31,7 @@ import {
   DEFAULT_EXTRA_COLUMNS_NAMES,
   DEFAULT_SETTINGS,
   EXTRA_COLUMNS_SETTING_ID,
+  FUSION_ITEMS_DB_KEY,
   SETTINGS_SECTIONS,
 } from './StockMatcher.constants';
 import {
@@ -30,8 +39,10 @@ import {
   filterItems,
   getStats,
   matchStock,
+  normalizeName,
   parse1C,
-  parseMy,
+  parseFusion,
+  updateSameNameItems,
 } from './StockMatcher.helpers';
 
 const splitNames = (value: string) =>
@@ -94,8 +105,8 @@ export const useStockMatcherSettings = () => {
 
 export const useStockMatcher = (): StockMatcherData => {
   const { isModalOpen, openModal, closeModal } = useScreen();
-  const fileUpload1C = useXLSFileUpload<Item1C[]>();
-  const fileUploadMy = useXLSFileUpload<MyFileData>();
+  const fileUpload1C = useXLSFileUpload<File1CData>();
+  const fileUploadFusion = useXLSFileUpload<FusionItem[]>();
   const { settings, settingsSections, onSettingsSave } =
     useStockMatcherSettings();
 
@@ -103,23 +114,33 @@ export const useStockMatcher = (): StockMatcherData => {
     STORAGE_KEYS.STOCK_MATCHER_RESULTS,
     [],
   );
-  const [items1C, setItems1C] = useLocalStorage<Item1C[]>(
-    STORAGE_KEYS.STOCK_MATCHER_ITEMS_1C,
+  const [header1C, setHeader1C] = useLocalStorage<CellValue[]>(
+    STORAGE_KEYS.STOCK_MATCHER_HEADER_1C,
     [],
   );
-  const [myFileMeta, setMyFileMeta] = useLocalStorage<MyFileMeta>(
-    STORAGE_KEYS.STOCK_MATCHER_MY_FILE_META,
-    { header: [], totalsColumns: [] },
+  const [memory, setMemory] = useLocalStorage<MatchMemory>(
+    STORAGE_KEYS.STOCK_MATCHER_MEMORY,
+    {},
   );
   const [currentFilter, setCurrentFilterState] = useLocalStorage<FilterType>(
     STORAGE_KEYS.STOCK_MATCHER_FILTER,
     'all',
   );
+  const [fusionItems, setFusionItems] = useState<FusionItem[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [isFiltering, startFilterTransition] = useTransition();
   const [dropdownAnchor, setDropdownAnchor] = useState<HTMLElement | null>(
     null,
   );
   const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+
+  useEffect(() => {
+    idbGet<FusionItem[]>(FUSION_ITEMS_DB_KEY)
+      .then((items) => setFusionItems(items ?? []))
+      .catch((error: unknown) =>
+        console.error('Failed to load Fusion items:', error),
+      );
+  }, []);
 
   const filteredItems = useMemo(
     () => filterItems(allResults, currentFilter),
@@ -139,53 +160,62 @@ export const useStockMatcher = (): StockMatcherData => {
   );
 
   const handleProcess = useCallback(() => {
-    const parsed1C = fileUpload1C.processFiles(parse1C, {
-      firstRow: settings.firstRow1C,
-      nameColumn: settings.nameColumn1C,
-      amountColumn: settings.amountColumn1C,
-      priceColumn: settings.priceColumn1C,
-    });
-    const parsedMy = fileUploadMy.processFiles(parseMy, {
-      firstRow: settings.firstRowMy,
-      nameColumn: settings.nameColumnMy,
-      amountColumn: settings.amountColumnMy,
-    });
-    if (!parsed1C || !parsedMy) return;
+    setIsProcessing(true);
+    // Let the loading state render before the heavy synchronous matching
+    setTimeout(() => {
+      try {
+        const parsed1C = fileUpload1C.processFiles(parse1C, {
+          firstRow: settings.firstRow1C,
+          nameColumn: settings.nameColumn1C,
+        });
+        const parsedFusion = fileUploadFusion.processFiles(parseFusion, {
+          firstRow: settings.firstRowFusion,
+          nameColumn: settings.nameColumnFusion,
+          costColumn: settings.costColumnFusion,
+          barcodeColumn: settings.barcodeColumnFusion,
+        });
+        if (!parsed1C || !parsedFusion) return;
 
-    setItems1C(parsed1C);
-    setMyFileMeta({
-      header: parsedMy.header,
-      totalsColumns: parsedMy.totalsColumns,
-    });
-    setAllResults(matchStock(parsedMy.items, parsed1C));
-    closeModal();
+        setFusionItems(parsedFusion);
+        idbSet(FUSION_ITEMS_DB_KEY, parsedFusion).catch((error: unknown) =>
+          console.error('Failed to save Fusion items:', error),
+        );
+        setHeader1C(parsed1C.header);
+        setAllResults(matchStock(parsed1C.items, parsedFusion, memory));
+        closeModal();
+      } finally {
+        setIsProcessing(false);
+      }
+    }, 0);
   }, [
     closeModal,
     fileUpload1C,
-    fileUploadMy,
+    fileUploadFusion,
+    memory,
     setAllResults,
-    setItems1C,
-    setMyFileMeta,
+    setHeader1C,
     settings,
   ]);
 
   const handleClear = useCallback(() => {
     if (!confirm(CONFIRMATION_MESSAGES.clear)) return;
     fileUpload1C.clearFiles();
-    fileUploadMy.clearFiles();
+    fileUploadFusion.clearFiles();
     setAllResults([]);
-    setItems1C([]);
-    setMyFileMeta({ header: [], totalsColumns: [] });
+    setHeader1C([]);
+    setFusionItems([]);
+    idbSet(FUSION_ITEMS_DB_KEY, []).catch((error: unknown) =>
+      console.error('Failed to clear Fusion items:', error),
+    );
     setCurrentFilter('all');
     closeModal();
   }, [
     closeModal,
     fileUpload1C,
-    fileUploadMy,
+    fileUploadFusion,
     setAllResults,
     setCurrentFilter,
-    setItems1C,
-    setMyFileMeta,
+    setHeader1C,
   ]);
 
   const handleOpenDropdown = useCallback(
@@ -201,30 +231,62 @@ export const useStockMatcher = (): StockMatcherData => {
     setSelectedItemId(null);
   }, []);
 
-  const updateSelectedItem = useCallback(
-    (update: Pick<StockMatchedItem, 'matchType' | 'match'>) => {
-      if (selectedItemId === null) return;
-      setAllResults(
-        allResults.map((item) =>
-          item.id === selectedItemId ? { ...item, ...update } : item,
-        ),
-      );
-      handleCloseDropdown();
+  const applyChoice = useCallback(
+    (
+      name: string,
+      update: Partial<StockMatchedItem>,
+      barcode: string | null,
+    ) => {
+      setAllResults(updateSameNameItems(allResults, name, update));
+      const key = normalizeName(name);
+      const updatedMemory = { ...memory };
+      if (barcode) updatedMemory[key] = barcode;
+      else delete updatedMemory[key];
+      setMemory(updatedMemory);
     },
-    [allResults, handleCloseDropdown, selectedItemId, setAllResults],
+    [allResults, memory, setAllResults, setMemory],
   );
 
   const handleSelectMatch = useCallback(
-    (item1CId: number) => {
-      const match = items1C.find((item) => item.id === item1CId);
-      if (match) updateSelectedItem({ matchType: 'manual', match });
+    (fusionId: number) => {
+      const match = fusionItems[fusionId];
+      if (!selectedItem || !match) return;
+      applyChoice(
+        selectedItem.name,
+        {
+          matchType: 'manual',
+          match,
+          candidateIds: [match.id],
+        },
+        String(match.barcode),
+      );
+      handleCloseDropdown();
     },
-    [items1C, updateSelectedItem],
+    [applyChoice, fusionItems, handleCloseDropdown, selectedItem],
   );
 
-  const handleRemoveMatch = useCallback(
-    () => updateSelectedItem({ matchType: 'none', match: null }),
-    [updateSelectedItem],
+  const handleRemoveMatch = useCallback(() => {
+    if (!selectedItem) return;
+    applyChoice(
+      selectedItem.name,
+      { matchType: 'none', match: null, candidateIds: [] },
+      null,
+    );
+    handleCloseDropdown();
+  }, [applyChoice, handleCloseDropdown, selectedItem]);
+
+  const handleConfirmMatch = useCallback(
+    (itemId: number) => {
+      const item = allResults.find(({ id }) => id === itemId);
+      if (!item?.match) return;
+      const { match } = item;
+      applyChoice(
+        item.name,
+        { matchType: 'manual', match, candidateIds: [match.id] },
+        String(match.barcode),
+      );
+    },
+    [allResults, applyChoice],
   );
 
   const handleDownload = useCallback(() => {
@@ -232,22 +294,21 @@ export const useStockMatcher = (): StockMatcherData => {
       alert(CONFIRMATION_MESSAGES.noData);
       return;
     }
-    exportStockToXLSX(allResults, myFileMeta.header, myFileMeta.totalsColumns, {
-      amountColumn: settings.amountColumnMy,
-      extraColumnsNames: splitNames(settings.extraColumnsNames),
-    }).catch((error: unknown) => {
-      console.error('Failed to export file:', error);
-      alert(String(error));
-    });
-  }, [allResults, myFileMeta, settings]);
+    exportStockToXLSX(
+      allResults,
+      header1C,
+      splitNames(settings.extraColumnsNames),
+    );
+  }, [allResults, header1C, settings.extraColumnsNames]);
 
   return {
     fileUpload1C,
-    fileUploadMy,
-    isProcessDisabled: !fileUpload1C.isReady || !fileUploadMy.isReady,
+    fileUploadFusion,
+    isProcessDisabled:
+      !fileUpload1C.isReady || !fileUploadFusion.isReady || isProcessing,
     filteredItems,
     filterApplied: currentFilter !== 'all',
-    items1C,
+    fusionItems,
     currentFilter,
     setCurrentFilter,
     showResults: allResults.length > 0,
@@ -257,6 +318,7 @@ export const useStockMatcher = (): StockMatcherData => {
     handleSelectMatch,
     handleRemoveMatch,
     handleCloseDropdown,
+    handleConfirmMatch,
     dropdownAnchor,
     selectedItem,
     stats,

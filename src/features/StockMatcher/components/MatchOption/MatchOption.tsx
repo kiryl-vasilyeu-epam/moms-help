@@ -15,7 +15,7 @@ export const MatchOption = memo(
       >
         <span>{item.name}</span>
         <span css={styles.details}>
-          {item.amount} шт · {item.price.toFixed(2)}
+          {item.barcode} · {item.cost}
         </span>
       </div>
     );

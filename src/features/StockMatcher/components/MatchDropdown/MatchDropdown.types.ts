@@ -2,7 +2,7 @@ import type { StockMatcherData } from '../../StockMatcher.types';
 
 export type MatchDropdownProps = Pick<
   StockMatcherData,
-  | 'items1C'
+  | 'fusionItems'
   | 'selectedItem'
   | 'dropdownAnchor'
   | 'handleSelectMatch'

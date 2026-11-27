@@ -9,6 +9,9 @@ export const stylesheet = createStyleSheet(
       flexDirection: 'column',
       justifyContent: 'center',
       gap: spacing.xs,
+      minWidth: 0,
+      maxHeight: '100%',
+      overflow: 'hidden',
       padding: spacing.sm,
       borderRadius: radii.base,
       border: '2px solid transparent',
@@ -17,12 +20,22 @@ export const stylesheet = createStyleSheet(
         background: colors.backgroundBlueHover,
       },
     },
-    fuzzy: {
+    needsCheck: {
       border: `2px solid ${colors.warningDark}`,
       background: colors.warningLight,
       '&:hover': {
         background: colors.warningLightHover,
       },
+    },
+    variants: {
+      border: `2px solid ${colors.matchVariants}`,
+      background: colors.matchVariantsLight,
+      '&:hover': {
+        background: colors.matchVariantsLightHover,
+      },
+    },
+    variantsLabelTeal: {
+      color: colors.matchVariants,
     },
     manual: {
       border: `2px solid ${colors.matchManual}`,
@@ -31,9 +44,16 @@ export const stylesheet = createStyleSheet(
       alignItems: 'center',
       border: `2px dashed ${colors.primary}`,
     },
-    duplicate: {
+    name: {
+      display: '-webkit-box',
+      WebkitBoxOrient: 'vertical',
+      WebkitLineClamp: 2,
+      overflow: 'hidden',
+    },
+    variantsLabel: {
+      flexShrink: 0,
       fontSize: fontSizes.sm,
-      color: colors.matchManual,
+      color: colors.warningDark,
       fontWeight: 'bold',
     },
   }),

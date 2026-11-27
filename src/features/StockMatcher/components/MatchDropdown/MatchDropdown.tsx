@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { TextField } from '@mui/material';
 import { Button, Dropdown, Typography } from '@components';
 import { useStyles } from '@hooks';
+import { DROPDOWN_SEARCH_LIMIT } from '../../StockMatcher.constants';
 import { MatchOption } from '../MatchOption';
 import { useMatchDropdown } from './MatchDropdown.hooks';
 import { stylesheet } from './MatchDropdown.styles';
@@ -19,13 +20,15 @@ export const MatchDropdown = (props: MatchDropdownProps) => {
   const {
     search,
     suggestions,
-    filteredItems,
-    showSuggestions,
+    hasVariants,
+    searchResults,
+    isSearching,
     hasMatch,
     selectedMatchId,
     handleSearchChange,
     handleOptionClick,
   } = useMatchDropdown(props);
+  const items = isSearching ? searchResults.items : suggestions;
 
   return (
     <Dropdown
@@ -54,27 +57,20 @@ export const MatchDropdown = (props: MatchDropdownProps) => {
           value={search}
         />
 
+        <span css={styles.sectionTitle}>
+          {isSearching
+            ? t('stockMatcher.dropdown.found', {
+                count: searchResults.total,
+                limit: Math.min(searchResults.total, DROPDOWN_SEARCH_LIMIT),
+              })
+            : t(
+                hasVariants
+                  ? 'stockMatcher.dropdown.variants'
+                  : 'stockMatcher.dropdown.suggestions',
+              )}
+        </span>
         <div css={styles.list}>
-          {showSuggestions && (
-            <>
-              <span css={styles.sectionTitle}>
-                {t('stockMatcher.dropdown.suggestions')}
-              </span>
-              {suggestions.map((item, index) => (
-                <MatchOption
-                  key={`suggestion-${item.id}`}
-                  item={item}
-                  even={index % 2 === 1}
-                  selected={item.id === selectedMatchId}
-                  onClick={handleOptionClick}
-                />
-              ))}
-              <span css={styles.sectionTitle}>
-                {t('stockMatcher.dropdown.all')}
-              </span>
-            </>
-          )}
-          {filteredItems.map((item, index) => (
+          {items.map((item, index) => (
             <MatchOption
               key={item.id}
               item={item}
@@ -83,6 +79,9 @@ export const MatchDropdown = (props: MatchDropdownProps) => {
               onClick={handleOptionClick}
             />
           ))}
+          {!items.length && (
+            <span css={styles.empty}>{t('stockMatcher.dropdown.empty')}</span>
+          )}
         </div>
       </div>
     </Dropdown>

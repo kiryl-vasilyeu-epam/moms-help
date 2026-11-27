@@ -12,9 +12,15 @@ export const STATS: Stat[] = [
     zeroTone: 'muted',
   },
   {
-    id: 'duplicate',
-    label: 'stockMatcher.stats.duplicate',
-    tone: 'info',
+    id: 'variants',
+    label: 'stockMatcher.stats.variants',
+    tone: 'teal',
+    zeroTone: 'muted',
+  },
+  {
+    id: 'check',
+    label: 'stockMatcher.stats.check',
+    tone: 'warning',
     zeroTone: 'muted',
   },
 ];

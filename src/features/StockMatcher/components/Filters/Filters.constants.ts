@@ -6,6 +6,6 @@ export const FILTERS: Filter[] = [
   { id: 'fuzzy', label: 'stockMatcher.filters.fuzzy' },
   { id: 'manual', label: 'stockMatcher.filters.manual' },
   { id: 'none', label: 'stockMatcher.filters.none' },
-  { id: 'shortage', label: 'stockMatcher.filters.shortage' },
-  { id: 'duplicate', label: 'stockMatcher.filters.duplicate' },
+  { id: 'variants', label: 'stockMatcher.filters.variants' },
+  { id: 'check', label: 'stockMatcher.filters.check' },
 ];

@@ -8,25 +8,28 @@ export const FUZZY_MATCH_CONFIG = {
   suggestionsLimit: 5,
 };
 
+export const DROPDOWN_SEARCH_LIMIT = 100;
+
 export const EXPORT_COLORS = {
-  notFound: 'FFFF9999',
-  shortage: 'FFFFFF00',
-  duplicate: 'FFB4DCFF',
+  notFound: 'FF9999',
+  needsCheck: 'FFFF00',
+  variants: 'CCF2EC',
 };
 
-export const EXPORT_SHEET_NAME = 'Остатки';
-export const EXPORT_FILE_NAME = 'список с остатками 1С';
-export const DEFAULT_EXTRA_COLUMNS_NAMES = 'Кол-во 1С, Нехватка, с/с 1С';
+export const FUSION_ITEMS_DB_KEY = 'stockMatcherFusionItems';
+export const EXPORT_SHEET_NAME = 'Список';
+export const EXPORT_FILE_NAME = 'список 1С с Фьюжн';
+export const DEFAULT_EXTRA_COLUMNS_NAMES =
+  'Наименование Фьюжн, с/с Фьюжн, Штрихкод Фьюжн';
 
 // Row/column settings are stored 0-based and shown 1-based in the UI
 export const DEFAULT_SETTINGS = {
   firstRow1C: 1,
   nameColumn1C: 0,
-  amountColumn1C: 1,
-  priceColumn1C: 2,
-  firstRowMy: 1,
-  nameColumnMy: 0,
-  amountColumnMy: 1,
+  firstRowFusion: 1,
+  nameColumnFusion: 0,
+  costColumnFusion: 2,
+  barcodeColumnFusion: 3,
 };
 
 export const EXTRA_COLUMNS_SETTING_ID = 'extraColumnsNames';
@@ -42,17 +45,16 @@ export const SETTINGS_SECTIONS: {
     settings: [
       { id: 'firstRow1C', label: 'Номер первой строки с данными' },
       { id: 'nameColumn1C', label: 'Номер колонки с наименованием' },
-      { id: 'amountColumn1C', label: 'Номер колонки с количеством' },
-      { id: 'priceColumn1C', label: 'Номер колонки с с/с' },
     ],
   },
   {
-    id: 'my',
-    title: 'Мой файл',
+    id: 'fusion',
+    title: 'Файл Фьюжн',
     settings: [
-      { id: 'firstRowMy', label: 'Номер первой строки с данными' },
-      { id: 'nameColumnMy', label: 'Номер колонки с наименованием' },
-      { id: 'amountColumnMy', label: 'Номер колонки с количеством' },
+      { id: 'firstRowFusion', label: 'Номер первой строки с данными' },
+      { id: 'nameColumnFusion', label: 'Номер колонки с наименованием' },
+      { id: 'costColumnFusion', label: 'Номер колонки с с/с' },
+      { id: 'barcodeColumnFusion', label: 'Номер колонки со штрихкодом' },
     ],
   },
 ];

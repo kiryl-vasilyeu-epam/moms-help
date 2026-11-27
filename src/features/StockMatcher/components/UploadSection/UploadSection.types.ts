@@ -3,7 +3,7 @@ import type { StockMatcherData } from '../../StockMatcher.types';
 export type UploadSectionProps = Pick<
   StockMatcherData,
   | 'fileUpload1C'
-  | 'fileUploadMy'
+  | 'fileUploadFusion'
   | 'isProcessDisabled'
   | 'handleProcess'
   | 'handleClear'

@@ -17,9 +17,10 @@ export const Results = memo(
     isFiltering,
     filteredItems,
     filterApplied,
-    items1C,
+    fusionItems,
     handleDownload,
     handleOpenDropdown,
+    handleConfirmMatch,
     handleSelectMatch,
     handleRemoveMatch,
     handleCloseDropdown,
@@ -52,10 +53,11 @@ export const Results = memo(
           filteredItems={filteredItems}
           filterApplied={filterApplied}
           handleOpenDropdown={handleOpenDropdown}
+          handleConfirmMatch={handleConfirmMatch}
         />
 
         <MatchDropdown
-          items1C={items1C}
+          fusionItems={fusionItems}
           selectedItem={selectedItem}
           dropdownAnchor={dropdownAnchor}
           handleSelectMatch={handleSelectMatch}

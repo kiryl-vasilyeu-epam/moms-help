@@ -152,46 +152,49 @@
     "title": "1C stock",
     "files": {
       "file1CLabel": "1C list",
-      "fileMyLabel": "Products"
+      "fileFusionLabel": "Fusion"
     },
     "dropdown": {
-      "title": "Select 1C item",
-      "searchPlaceholder": "Search by name",
+      "title": "Select Fusion item",
+      "searchPlaceholder": "Search by name, article or barcode",
       "suggestions": "Similar",
-      "all": "All 1C items",
-      "removeMatch": "Remove match",
-      "duplicate": "repeats in 1C"
+      "variants": "Items with the same name",
+      "found": "Found: {{count}} (showing {{limit}})",
+      "empty": "Nothing found",
+      "removeMatch": "Remove match"
     },
     "controls": {
-      "downloadBtn": "Download stock list (.xlsx)"
+      "downloadBtn": "Download list with Fusion (.xlsx)"
     },
     "stats": {
-      "total": "Total items (mine)",
+      "total": "Total items (1C)",
       "exact": "Exact matches",
       "fuzzy": "Fuzzy matches",
       "manual": "Manual matches",
-      "none": "Not in 1C",
-      "duplicate": "Repeats in 1C"
+      "none": "Not found",
+      "check": "Need check",
+      "variants": "Several variants"
     },
     "filters": {
       "all": "All",
       "exact": "Exact",
       "fuzzy": "Fuzzy",
       "manual": "Manual",
-      "none": "Not in 1C",
-      "shortage": "Shortage",
-      "duplicate": "Repeats"
+      "none": "Not found",
+      "check": "Check",
+      "variants": "Several variants"
     },
     "tableHeaders": {
       "number": "#",
-      "name": "Name (mine)",
-      "quantity": "Qty (mine)",
-      "name1C": "1C item",
-      "quantity1C": "Qty 1C",
-      "shortage": "Shortage",
-      "price1C": "Cost 1C",
+      "name1C": "Name (1C)",
+      "nameFusion": "Fusion item",
+      "cost": "Fusion cost",
+      "barcode": "Barcode",
       "status": "Status"
     },
-    "pickMatch": "Select item"
+    "pickMatch": "Select item",
+    "variants": "Variants: {{count}}",
+    "confirm": "Confirm",
+    "confirmHint": "Is the match correct? Click to confirm — it becomes manual and won't be highlighted in the file"
   }
 }

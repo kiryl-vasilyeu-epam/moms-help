@@ -10,7 +10,7 @@ import type { UploadSectionProps } from './UploadSection.types';
 
 export const UploadSection = ({
   fileUpload1C,
-  fileUploadMy,
+  fileUploadFusion,
   isProcessDisabled,
   handleProcess,
   handleClear,
@@ -30,10 +30,10 @@ export const UploadSection = ({
             isFileReady={fileUpload1C.isReady}
           />
           <FileUploadButton
-            label={t('stockMatcher.files.fileMyLabel')}
-            fileName={fileUploadMy.fileName}
-            onFileSelect={fileUploadMy.handleFileChange}
-            isFileReady={fileUploadMy.isReady}
+            label={t('stockMatcher.files.fileFusionLabel')}
+            fileName={fileUploadFusion.fileName}
+            onFileSelect={fileUploadFusion.handleFileChange}
+            isFileReady={fileUploadFusion.isReady}
           />
         </div>
         <ProcessControls

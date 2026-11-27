@@ -24,6 +24,10 @@ export const stylesheet = createStyleSheet(
       maxHeight: '360px',
       overflowY: 'auto',
     },
+    empty: {
+      padding: spacing.sm,
+      color: colors.textSecondary,
+    },
     sectionTitle: {
       padding: `${spacing.xs} ${spacing.sm}`,
       fontSize: fontSizes.sm,

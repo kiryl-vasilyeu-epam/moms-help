@@ -8,7 +8,7 @@ export const StockMatcher = memo(() => {
   const { t } = useTranslation();
   const {
     fileUpload1C,
-    fileUploadMy,
+    fileUploadFusion,
     isProcessDisabled,
     handleProcess,
     handleClear,
@@ -35,7 +35,7 @@ export const StockMatcher = memo(() => {
             <UploadSection
               key="upload"
               fileUpload1C={fileUpload1C}
-              fileUploadMy={fileUploadMy}
+              fileUploadFusion={fileUploadFusion}
               isProcessDisabled={isProcessDisabled}
               handleProcess={handleProcess}
               handleClear={handleClear}

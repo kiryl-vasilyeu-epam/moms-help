@@ -4,6 +4,7 @@ export type StatsBoxTone =
   | 'success'
   | 'warning'
   | 'danger'
+  | 'teal'
   | 'muted';
 
 export interface StatsBoxProps {

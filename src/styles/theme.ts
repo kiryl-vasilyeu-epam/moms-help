@@ -125,6 +125,9 @@ export const lightTheme = {
     matchFuzzy: '#f39c12',
     matchManual: '#2196f3',
     matchNone: '#e74c3c',
+    matchVariants: '#16a085',
+    matchVariantsLight: '#e0f5f1',
+    matchVariantsLightHover: '#c6ece5',
 
     // Table cell colors
     cellNumber: '#004daa',
@@ -214,6 +217,9 @@ export const darkTheme = {
     matchFuzzy: '#f39c12',
     matchManual: '#5dade2',
     matchNone: '#e74c3c',
+    matchVariants: '#1abc9c',
+    matchVariantsLight: '#12332e',
+    matchVariantsLightHover: '#184039',
 
     // Table cell colors
     cellNumber: '#5dade2',

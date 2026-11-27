@@ -14,14 +14,19 @@ import { stylesheet } from './ItemsTable.styles';
 import type { ItemsTableProps } from './ItemsTable.types';
 
 export const ItemsTable = memo(
-  ({ filteredItems, filterApplied, handleOpenDropdown }: ItemsTableProps) => {
+  ({
+    filteredItems,
+    filterApplied,
+    handleOpenDropdown,
+    handleConfirmMatch,
+  }: ItemsTableProps) => {
     const { t } = useTranslation();
     const styles = useStyles(stylesheet);
     const headers = useMemo(() => COLUMNS_LABELS.map((label) => t(label)), [t]);
     const getRowStyles = useMemo(() => createGetRowStyles(styles), [styles]);
     const cellCommonProps = useMemo(
-      () => ({ handleOpenDropdown }),
-      [handleOpenDropdown],
+      () => ({ handleOpenDropdown, handleConfirmMatch }),
+      [handleOpenDropdown, handleConfirmMatch],
     );
 
     return (

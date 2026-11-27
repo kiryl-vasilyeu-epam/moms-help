@@ -46,6 +46,7 @@ export const stylesheet = createStyleSheet(
     success: { borderTopColor: colors.success, color: colors.success },
     warning: { borderTopColor: colors.warning, color: colors.warning },
     danger: { borderTopColor: colors.danger, color: colors.danger },
+    teal: { borderTopColor: colors.matchVariants, color: colors.matchVariants },
     muted: { borderTopColor: colors.border, color: colors.textMuted },
   }),
 );

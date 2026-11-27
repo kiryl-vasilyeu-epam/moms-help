@@ -20,11 +20,11 @@ export const STORAGE_KEYS = {
   EXPORT_COLUMNS_NAMES: 'exportColumnsNames',
   ITEMS_MATCHER_EXPORT_DATA_ORDER: 'itemsMatcherExportDataOrder',
 
-  STOCK_MATCHER_RESULTS: 'stockMatcherResults',
-  STOCK_MATCHER_ITEMS_1C: 'stockMatcherItems1C',
-  STOCK_MATCHER_MY_FILE_META: 'stockMatcherMyFileMeta',
-  STOCK_MATCHER_FILTER: 'stockMatcherFilter',
-  STOCK_MATCHER_SETTINGS: 'stockMatcherSettings',
+  STOCK_MATCHER_RESULTS: 'stockMatcherResultsV2',
+  STOCK_MATCHER_HEADER_1C: 'stockMatcherHeader1C',
+  STOCK_MATCHER_MEMORY: 'stockMatcherMemory',
+  STOCK_MATCHER_FILTER: 'stockMatcherFilterV2',
+  STOCK_MATCHER_SETTINGS: 'stockMatcherSettingsV2',
 
   PRICE_MATCHER_TRANSFER_DATA: 'priceMatcherTransferData',
   PRICE_MATCHER_ITEMS_KEY: 'priceMatcherItems',
